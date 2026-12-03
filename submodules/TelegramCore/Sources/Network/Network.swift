@@ -533,22 +533,22 @@ func initializedNetwork(accountId: AccountRecordId, arguments: NetworkInitializa
             
             if testingEnvironment {
                 seedAddressList = [
-                    1: ["188.243.95.83"],
-                    2: ["188.243.95.83"],
-                    3: ["188.243.95.83"]
+                    1: ["192.168.0.98"],
+                    2: ["192.168.0.98"],
+                    3: ["192.168.0.98"]
                 ]
             } else {
                 seedAddressList = [
-                    1: ["188.243.95.83"],
-                    2: ["188.243.95.83"],
-                    3: ["188.243.95.83"],
-                    4: ["188.243.95.83"],
-                    5: ["188.243.95.83"]
+                    1: ["192.168.0.98"],
+                    2: ["192.168.0.98"],
+                    3: ["192.168.0.98"],
+                    4: ["192.168.0.98"],
+                    5: ["192.168.0.98"]
                 ]
             }
             
             for (id, ips) in seedAddressList {
-                context.setSeedAddressSetForDatacenterWithId(id, seedAddressSet: MTDatacenterAddressSet(addressList: ips.map { MTDatacenterAddress(ip: $0, port: 443, preferForMedia: false, restrictToTcp: false, cdn: false, preferForProxy: false, secret: nil) }))
+                context.setSeedAddressSetForDatacenterWithId(id, seedAddressSet: MTDatacenterAddressSet(addressList: ips.map { MTDatacenterAddress(ip: $0, port: 2398, preferForMedia: false, restrictToTcp: false, cdn: false, preferForProxy: false, secret: nil) }))
             }
             
             context.keychain = keychain
