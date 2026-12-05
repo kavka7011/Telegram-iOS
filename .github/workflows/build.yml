@@ -27,9 +27,10 @@ jobs:
           sudo mkdir -p /Users/Shared
           cp -R $GITHUB_WORKSPACE /Users/Shared/
           mv /Users/Shared/$(basename $GITHUB_WORKSPACE) /Users/Shared/telegram-ios
-
+          
       - name: Build the App
         run: |
+          sudo date -u 120112002025
           set -x
 
           # source code paths are included in the final binary, so we need to make them stable across builds
