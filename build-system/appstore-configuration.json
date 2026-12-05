@@ -10,12 +10,5 @@
 	"app_specific_url_scheme": "tg",
 	"premium_iap_product_id": "org.telegram.telegramPremium.monthly",
 	"enable_siri": true,
-	"enable_icloud": true,
-	"sg_config": {
-		"custom_dc": {
-			"ip": "192.168.0.98",
-			"port": 2398,
-			"public_key": "-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEAzess7htX/77MlpVnj7rTgvGpfLj84ApVsZLB67qM8erEx9MZzVX6\n4W9q6udCH38qfqkpkbvUSmGeVhQIqfICOiX+wMjNcEbI/diu4XQh9b4HU81amw3K\nvvAF5lO0JAqiUWpKSUkr1mQIUpRN0+1JlSphGxKbZhH4fTwBtZ4b2sMoumhnLZGY\nMFA54KpksjW09XdpUDgXqesUSN/jHR8A6mozWGwAieNqDt8vv/4gSspnLxXP4L2m\n4G/tt3me55HseNJ+khl8M+vPIzqYiIdRUcrzf17NzXkELKEZITno8S8MxIveL67t\nTXAFB6zT1uwbfIZ8scJzTwRArcjAfHpuOQIDAQAB\n-----END RSA PUBLIC KEY-----"
-		}
-	}
+	"enable_icloud": true
 }
