@@ -27,14 +27,21 @@ jobs:
           sudo mkdir -p /Users/Shared
           cp -R $GITHUB_WORKSPACE /Users/Shared/
           mv /Users/Shared/$(basename $GITHUB_WORKSPACE) /Users/Shared/telegram-ios
-          
+
       - name: Build the App
         run: |
-          sudo date -u 120112002025
           set -x
 
           # source code paths are included in the final binary, so we need to make them stable across builds
           SOURCE_DIR=/Users/Shared/telegram-ios
+
+          # pre-download bazel while system date is valid for HTTPS
+          mkdir -p "$SOURCE_DIR/build-input"
+          curl -fL "https://github.com/bazelbuild/bazel/releases/download/8.4.2/bazel-8.4.2-darwin-arm64" -o "$SOURCE_DIR/build-input/bazel-8.4.2-darwin-arm64"
+          chmod +x "$SOURCE_DIR/build-input/bazel-8.4.2-darwin-arm64"
+
+          # shift date back so fake provisioning profile is valid
+          sudo date -u 120112002025
 
           # use canonical bazel root
           BAZEL_USER_ROOT="/private/var/tmp/_bazel_containerhost"
@@ -73,6 +80,9 @@ jobs:
             cp -R "$f" build/DSYMs/
           done
           zip -r "./$OUTPUT_PATH/Telegram.DSYMs.zip" build/DSYMs 1>/dev/null
+
+          # restore current date for GitHub API TLS verification
+          sudo date -u 120512002026
 
       - name: Create Release
         id: create_release
