@@ -35,18 +35,33 @@ jobs:
           # source code paths are included in the final binary, so we need to make them stable across builds
           SOURCE_DIR=/Users/Shared/telegram-ios
 
-          # pre-download bazel while system date is valid for HTTPS
-          mkdir -p "$SOURCE_DIR/build-input"
-          curl -fL "https://github.com/bazelbuild/bazel/releases/download/8.4.2/bazel-8.4.2-darwin-arm64" -o "$SOURCE_DIR/build-input/bazel-8.4.2-darwin-arm64"
-          chmod +x "$SOURCE_DIR/build-input/bazel-8.4.2-darwin-arm64"
-
-          # shift date back so fake provisioning profile is valid
-          sudo date -u 120112002025
-
           # use canonical bazel root
           BAZEL_USER_ROOT="/private/var/tmp/_bazel_containerhost"
 
           cd $SOURCE_DIR
+
+          # refresh expiration dates of fake provisioning profiles to 2036
+          python3 - << 'EOF'
+          import glob, os, plistlib, subprocess, datetime
+
+          os.makedirs('/tmp/fake_ca', exist_ok=True)
+          subprocess.run(['openssl', 'req', '-x509', '-newkey', 'rsa:2048', '-nodes',
+                          '-keyout', '/tmp/fake_ca/ca.key', '-out', '/tmp/fake_ca/ca.pem',
+                          '-days', '3650', '-subj', '/CN=Fake Apple Profile CA'], check=True)
+
+          for path in glob.glob('build-system/fake-codesigning/**/*.mobileprovision', recursive=True):
+              raw = subprocess.check_output(['security', 'cms', '-D', '-i', path])
+              plist = plistlib.loads(raw)
+              if 'ExpirationDate' in plist:
+                  plist['ExpirationDate'] = datetime.datetime(2036, 10, 18, 11, 36, 25, tzinfo=datetime.timezone.utc)
+              with open('/tmp/fake_ca/payload.plist', 'wb') as f:
+                  plistlib.dump(plist, f)
+              subprocess.run(['openssl', 'cms', '-sign', '-nodetach', '-binary',
+                              '-in', '/tmp/fake_ca/payload.plist',
+                              '-signer', '/tmp/fake_ca/ca.pem',
+                              '-inkey', '/tmp/fake_ca/ca.key',
+                              '-outform', 'DER', '-out', path], check=True)
+          EOF
 
           BUILD_NUMBER_OFFSET="$(cat build_number_offset)"
 
@@ -80,9 +95,6 @@ jobs:
             cp -R "$f" build/DSYMs/
           done
           zip -r "./$OUTPUT_PATH/Telegram.DSYMs.zip" build/DSYMs 1>/dev/null
-
-          # restore current date for GitHub API TLS verification
-          sudo date -u 120512002026
 
       - name: Create Release
         id: create_release
